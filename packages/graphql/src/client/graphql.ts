@@ -6159,17 +6159,7 @@ export type TagSelectQueryQuery = { __typename?: 'Query', tags: Array<{ __typena
 
 export type BookCardFragment = { __typename?: 'Media', id: string, resolvedName: string, extension: string, pages: number, size: number, status: FileStatus, createdAt: any, thumbnail: { __typename?: 'ImageRef', url: string, height?: number | null, width?: number | null, metadata?: { __typename?: 'ImageMetadata', averageColor?: string | null, thumbhash?: string | null, colors: Array<{ __typename?: 'ImageColor', color: string, percentage: any }> } | null }, readProgress?: { __typename?: 'ResumeReadingCursor', percentageCompleted?: any | null, page?: number | null, updatedAt?: any | null, locator?: { __typename?: 'ReadiumLocator', href: string } | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord', completedAt: any }>, libraryConfig: { __typename?: 'LibraryConfig', skipBookOverview: boolean } } & { ' $fragmentName'?: 'BookCardFragment' };
 
-export type BookHeaderFragment = (
-  { __typename?: 'Media', id: string, resolvedName: string, pages: number, extension: string, series?: { __typename?: 'Series', id: string, resolvedName: string } | null, library: { __typename?: 'Library', id: string, name: string } }
-  & { ' $fragmentRefs'?: { 'BookReadingActionsFragment': BookReadingActionsFragment } }
-) & { ' $fragmentName'?: 'BookHeaderFragment' };
-
-export type BookHeaderAnalyzeMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-}>;
-
-
-export type BookHeaderAnalyzeMutation = { __typename?: 'Mutation', analyzeMedia: boolean };
+export type BookHeaderFragment = { __typename?: 'Media', id: string, resolvedName: string, pages: number, extension: string, readProgress?: { __typename?: 'ResumeReadingCursor', page?: number | null, locator?: { __typename?: 'ReadiumLocator', href: string } | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord' }>, series?: { __typename?: 'Series', id: string, resolvedName: string } | null, library: { __typename?: 'Library', id: string, name: string } } & { ' $fragmentName'?: 'BookHeaderFragment' };
 
 export type BookInfoSheetFragment = { __typename?: 'Media', id: string, resolvedName: string, pages: number, size: number, extension: string, hash?: string | null, koreaderHash?: string | null, relativeLibraryPath: string, createdAt: any, modifiedAt?: any | null, library: { __typename?: 'Library', id: string, name: string }, series?: { __typename?: 'Series', id: string, resolvedName: string } | null, metadata?: { __typename?: 'MediaMetadata', publisher?: string | null, year?: number | null, month?: number | null, day?: number | null, language?: string | null, ageRating?: number | null, volume?: number | null, number?: any | null, storyArc?: string | null, storyArcNumber?: any | null, writers: Array<string>, pencillers: Array<string>, inkers: Array<string>, colorists: Array<string>, letterers: Array<string>, coverArtists: Array<string>, editors: Array<string>, characters: Array<string>, teams: Array<string>, identifierIsbn?: string | null, identifierAmazon?: string | null, identifierCalibre?: string | null, identifierGoogle?: string | null, identifierMobiAsin?: string | null, identifierUuid?: string | null } | null, readHistory: Array<{ __typename?: 'ReadthroughRecord', completedAt: any, dnf: boolean }> } & { ' $fragmentName'?: 'BookInfoSheetFragment' };
 
@@ -6226,17 +6216,22 @@ export type MediaEditorSetLockedFieldsMutationVariables = Exact<{
 
 export type MediaEditorSetLockedFieldsMutation = { __typename?: 'Mutation', setMediaLockedFields: { __typename?: 'Media', id: string } };
 
+export type BookHeaderAnalyzeMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type BookHeaderAnalyzeMutation = { __typename?: 'Mutation', analyzeMedia: boolean };
+
 export type BookOverviewSceneQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
 export type BookOverviewSceneQuery = { __typename?: 'Query', mediaById?: (
-    { __typename?: 'Media', id: string, resolvedName: string, seriesId?: string | null, library: { __typename?: 'Library', config: { __typename?: 'LibraryConfig', libraryType: LibraryType } }, thumbnail: { __typename?: 'ImageRef', url: string, metadata?: { __typename?: 'ImageMetadata', averageColor?: string | null, thumbhash?: string | null, colors: Array<{ __typename?: 'ImageColor', color: string, percentage: any }> } | null } }
-    & { ' $fragmentRefs'?: { 'BookHeaderFragment': BookHeaderFragment;'BookOverviewDetailsFragment': BookOverviewDetailsFragment;'BookInfoSheetFragment': BookInfoSheetFragment;'BookReadingActionsFragment': BookReadingActionsFragment } }
+    { __typename?: 'Media', id: string, resolvedName: string, extension: string, seriesId?: string | null, readProgress?: { __typename?: 'ResumeReadingCursor', page?: number | null, locator?: { __typename?: 'ReadiumLocator', href: string } | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord' }>, library: { __typename?: 'Library', config: { __typename?: 'LibraryConfig', libraryType: LibraryType } }, thumbnail: { __typename?: 'ImageRef', url: string, metadata?: { __typename?: 'ImageMetadata', averageColor?: string | null, thumbhash?: string | null, colors: Array<{ __typename?: 'ImageColor', color: string, percentage: any }> } | null } }
+    & { ' $fragmentRefs'?: { 'BookHeaderFragment': BookHeaderFragment;'BookOverviewDetailsFragment': BookOverviewDetailsFragment;'BookInfoSheetFragment': BookInfoSheetFragment } }
   ) | null };
-
-export type BookReadingActionsFragment = { __typename?: 'Media', id: string, extension: string, readProgress?: { __typename?: 'ResumeReadingCursor', page?: number | null, locator?: { __typename?: 'ReadiumLocator', href: string } | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord' }> } & { ' $fragmentName'?: 'BookReadingActionsFragment' };
 
 export type BookReadingActionsCompleteMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -6636,7 +6631,7 @@ export type SeriesLayoutQueryVariables = Exact<{
 }>;
 
 
-export type SeriesLayoutQuery = { __typename?: 'Query', seriesById?: { __typename?: 'Series', kind: SeriesKind, id: string, path?: string | null, resolvedName: string, resolvedDescription?: string | null, createdAt: any, updatedAt?: any | null, library: { __typename?: 'Library', id: string, name: string }, stats: { __typename?: 'SeriesStats', bookCount: number, completedBooks: number, inProgressBooks: number, totalBytes: number, totalReadingTimeSeconds: number }, tags: Array<{ __typename?: 'Tag', id: number, name: string }>, thumbnail: { __typename?: 'ImageRef', url: string, metadata?: { __typename?: 'ImageMetadata', averageColor?: string | null, thumbhash?: string | null, colors: Array<{ __typename?: 'ImageColor', color: string, percentage: any }> } | null } } | null };
+export type SeriesLayoutQuery = { __typename?: 'Query', seriesById?: { __typename?: 'Series', kind: SeriesKind, id: string, path?: string | null, resolvedName: string, resolvedDescription?: string | null, createdAt: any, updatedAt?: any | null, library: { __typename?: 'Library', id: string, name: string, config: { __typename?: 'LibraryConfig', skipBookOverview: boolean } }, stats: { __typename?: 'SeriesStats', bookCount: number, completedBooks: number, inProgressBooks: number, totalBytes: number, totalReadingTimeSeconds: number }, tags: Array<{ __typename?: 'Tag', id: number, name: string }>, thumbnail: { __typename?: 'ImageRef', url: string, metadata?: { __typename?: 'ImageMetadata', averageColor?: string | null, thumbhash?: string | null, colors: Array<{ __typename?: 'ImageColor', color: string, percentage: any }> } | null } } | null };
 
 export type SeriesBooksSceneQueryVariables = Exact<{
   filter: MediaFilterInput;
@@ -8685,9 +8680,11 @@ export const BookCardFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"BookCard"}) as unknown as TypedDocumentString<BookCardFragment, unknown>;
-export const BookReadingActionsFragmentDoc = new TypedDocumentString(`
-    fragment BookReadingActions on Media {
+export const BookHeaderFragmentDoc = new TypedDocumentString(`
+    fragment BookHeader on Media {
   id
+  resolvedName
+  pages
   extension
   readProgress {
     page
@@ -8698,14 +8695,6 @@ export const BookReadingActionsFragmentDoc = new TypedDocumentString(`
   readHistory {
     __typename
   }
-}
-    `, {"fragmentName":"BookReadingActions"}) as unknown as TypedDocumentString<BookReadingActionsFragment, unknown>;
-export const BookHeaderFragmentDoc = new TypedDocumentString(`
-    fragment BookHeader on Media {
-  id
-  resolvedName
-  pages
-  extension
   series {
     id
     resolvedName
@@ -8714,21 +8703,8 @@ export const BookHeaderFragmentDoc = new TypedDocumentString(`
     id
     name
   }
-  ...BookReadingActions
 }
-    fragment BookReadingActions on Media {
-  id
-  extension
-  readProgress {
-    page
-    locator {
-      href
-    }
-  }
-  readHistory {
-    __typename
-  }
-}`, {"fragmentName":"BookHeader"}) as unknown as TypedDocumentString<BookHeaderFragment, unknown>;
+    `, {"fragmentName":"BookHeader"}) as unknown as TypedDocumentString<BookHeaderFragment, unknown>;
 export const BookInfoSheetFragmentDoc = new TypedDocumentString(`
     fragment BookInfoSheet on Media {
   id
@@ -12052,11 +12028,6 @@ export const TagSelectQueryDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<TagSelectQueryQuery, TagSelectQueryQueryVariables>;
-export const BookHeaderAnalyzeDocument = new TypedDocumentString(`
-    mutation BookHeaderAnalyze($id: ID!) {
-  analyzeMedia(id: $id)
-}
-    `) as unknown as TypedDocumentString<BookHeaderAnalyzeMutation, BookHeaderAnalyzeMutationVariables>;
 export const BookSearchOverlayDocument = new TypedDocumentString(`
     query BookSearchOverlay($pagination: Pagination, $filter: MediaFilterInput!) {
   media(pagination: $pagination, filter: $filter) {
@@ -12149,16 +12120,30 @@ export const MediaEditorSetLockedFieldsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<MediaEditorSetLockedFieldsMutation, MediaEditorSetLockedFieldsMutationVariables>;
+export const BookHeaderAnalyzeDocument = new TypedDocumentString(`
+    mutation BookHeaderAnalyze($id: ID!) {
+  analyzeMedia(id: $id)
+}
+    `) as unknown as TypedDocumentString<BookHeaderAnalyzeMutation, BookHeaderAnalyzeMutationVariables>;
 export const BookOverviewSceneDocument = new TypedDocumentString(`
     query BookOverviewScene($id: ID!) {
   mediaById(id: $id) {
     id
     resolvedName
+    extension
     seriesId
+    readProgress {
+      page
+      locator {
+        href
+      }
+    }
+    readHistory {
+      __typename
+    }
     ...BookHeader
     ...BookOverviewDetails
     ...BookInfoSheet
-    ...BookReadingActions
     library {
       config {
         libraryType
@@ -12182,6 +12167,15 @@ export const BookOverviewSceneDocument = new TypedDocumentString(`
   resolvedName
   pages
   extension
+  readProgress {
+    page
+    locator {
+      href
+    }
+  }
+  readHistory {
+    __typename
+  }
   series {
     id
     resolvedName
@@ -12190,7 +12184,6 @@ export const BookOverviewSceneDocument = new TypedDocumentString(`
     id
     name
   }
-  ...BookReadingActions
 }
 fragment BookInfoSheet on Media {
   id
@@ -12284,19 +12277,6 @@ fragment BookStatRow on Media {
   extension
   metadata {
     year
-  }
-}
-fragment BookReadingActions on Media {
-  id
-  extension
-  readProgress {
-    page
-    locator {
-      href
-    }
-  }
-  readHistory {
-    __typename
   }
 }`) as unknown as TypedDocumentString<BookOverviewSceneQuery, BookOverviewSceneQueryVariables>;
 export const BookReadingActionsCompleteDocument = new TypedDocumentString(`
@@ -13399,6 +13379,9 @@ export const SeriesLayoutDocument = new TypedDocumentString(`
     library {
       id
       name
+      config {
+        skipBookOverview
+      }
     }
     resolvedName
     resolvedDescription
@@ -13825,6 +13808,15 @@ export const BookSettingsSceneDocument = new TypedDocumentString(`
   resolvedName
   pages
   extension
+  readProgress {
+    page
+    locator {
+      href
+    }
+  }
+  readHistory {
+    __typename
+  }
   series {
     id
     resolvedName
@@ -13833,7 +13825,6 @@ export const BookSettingsSceneDocument = new TypedDocumentString(`
     id
     name
   }
-  ...BookReadingActions
 }
 fragment MediaMetadataEditor on MediaMetadata {
   ageRating
@@ -13872,19 +13863,6 @@ fragment MediaMetadataEditor on MediaMetadata {
   writers
   year
   lockedFields
-}
-fragment BookReadingActions on Media {
-  id
-  extension
-  readProgress {
-    page
-    locator {
-      href
-    }
-  }
-  readHistory {
-    __typename
-  }
 }`) as unknown as TypedDocumentString<BookSettingsSceneQuery, BookSettingsSceneQueryVariables>;
 export const BookTagEditorSetTagsDocument = new TypedDocumentString(`
     mutation BookTagEditorSetTags($id: ID!, $tags: [String!]!) {

@@ -1,18 +1,21 @@
 import { getThumbnailTintColor } from '@stump/client'
 import { formatBytes } from '@stump/client'
-import { cn, ProgressBar, Text } from '@stump/components'
+import { Button, cn, DropdownMenu, ProgressBar, Text } from '@stump/components'
 import { FragmentType, graphql, useFragment } from '@stump/graphql'
+import { BookOpen, EllipsisVertical, EyeOff, FileText } from 'lucide-react'
 import pluralize from 'pluralize'
 import { memo, useCallback, useMemo } from 'react'
 
 import { Link } from '@/context'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useTheme } from '@/hooks/useTheme'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 import { usePrefetchBooksAfterCursor } from '@/scenes/book/BooksAfterCursor'
 import { isEbookExtension, isEbookReadProgress, readProgressPercent } from '@/utils/readingProgress'
 
 import { ThumbnailImage } from '../thumbnail/ThumbnailImage'
+import { BookHeaderActionsData, useBookHeaderActions } from './useBookHeaderActions'
 import { usePrefetchBook } from './useBookOverview'
 
 export const BookCardFragment = graphql(`
@@ -60,6 +63,7 @@ type Props = {
 	readingLink?: boolean
 	onSelect?: () => void
 	fullWidth?: boolean
+	actionsMenu?: boolean
 }
 
 const BookCard = memo(function BookCard({
@@ -67,6 +71,7 @@ const BookCard = memo(function BookCard({
 	readingLink,
 	onSelect,
 	fullWidth = true,
+	actionsMenu = false,
 }: Props) {
 	const data = useFragment(BookCardFragment, fragment)
 	const paths = usePaths()
@@ -130,6 +135,7 @@ const BookCard = memo(function BookCard({
 	const isEbookProgress = isEbookReadProgress(data.readProgress, data.extension)
 	const pagesLeft = data.pages - (data.readProgress?.page || 0)
 	const progressPercent = progress ?? 0
+	const showActionsMenu = actionsMenu && !onSelect
 
 	const renderSubtitle = () => {
 		if (isMissing) {
@@ -185,15 +191,10 @@ const BookCard = memo(function BookCard({
 	}, [thumbnailAverageColor, isDarkVariant, getThemeColor])
 
 	return (
-		// @ts-expect-error: It's okay
-		<Comp
-			{...props}
+		<div
 			onClick={handleClick}
-			onMouseEnter={prefetch}
 			className={cn(
-				'group gap-1 relative flex flex-col',
-				'p-1 rounded-lg border border-transparent transition-colors duration-100',
-				'focus-visible:outline-none',
+				'group relative',
 				fullWidth ? 'w-full' : 'w-40 sm:w-[10.666rem] md:w-48 shrink-0',
 			)}
 		>
@@ -207,41 +208,136 @@ const BookCard = memo(function BookCard({
 				style={{ backgroundColor: backgroundColor }}
 			/>
 
-			<div className="relative w-full" style={{ aspectRatio: thumbnailRatio }}>
-				<ThumbnailImage
-					src={data.thumbnail.url}
-					alt={data.resolvedName}
-					size={{ width: '100%', height: '100%' }}
-					placeholderData={placeholderData}
-					lazy
-					borderAndShadowStyle={{
-						shadowColor: 'rgba(0, 0, 0, 0.15)',
-						shadowRadius: 2,
-					}}
-				/>
-			</div>
+			{/* @ts-expect-error: Link and div share the rendered content props */}
+			<Comp
+				{...props}
+				onMouseEnter={prefetch}
+				className={cn(
+					'gap-1 p-1 relative flex flex-col rounded-lg border border-transparent transition-colors duration-100',
+					'focus-visible:outline-none',
+				)}
+			>
+				<div className="relative w-full" style={{ aspectRatio: thumbnailRatio }}>
+					<ThumbnailImage
+						src={data.thumbnail.url}
+						alt={data.resolvedName}
+						size={{ width: '100%', height: '100%' }}
+						placeholderData={placeholderData}
+						lazy
+						borderAndShadowStyle={{
+							shadowColor: 'rgba(0, 0, 0, 0.15)',
+							shadowRadius: 2,
+						}}
+					/>
+				</div>
 
-			{progressPercent > 0 && (
-				<ProgressBar
-					value={progressPercent}
-					max={100}
-					variant="primary-dark"
-					size="sm"
-					className="-mt-0.5"
-				/>
-			)}
+				{progressPercent > 0 && (
+					<ProgressBar
+						value={progressPercent}
+						max={100}
+						variant="primary-dark"
+						size="sm"
+						className="-mt-0.5"
+					/>
+				)}
 
-			<div className="gap-0.5 px-0.5 flex h-[52px] flex-col">
-				<Text
-					size="sm"
-					className="min-w-0 font-medium leading-tight line-clamp-2 whitespace-normal"
-				>
-					{data.resolvedName}
-				</Text>
-				{renderSubtitle()}
-			</div>
-		</Comp>
+				<div className={cn('gap-0.5 px-0.5 flex h-[52px] flex-col', showActionsMenu && 'pr-9')}>
+					<Text
+						size="sm"
+						className="min-w-0 font-medium leading-tight line-clamp-2 whitespace-normal"
+					>
+						{data.resolvedName}
+					</Text>
+					{renderSubtitle()}
+				</div>
+			</Comp>
+
+			{showActionsMenu && <BookCardActionsMenu fragment={data} />}
+		</div>
 	)
 })
+
+export function BookCardActionsMenu({
+	fragment,
+	inline = false,
+}: {
+	fragment: BookHeaderActionsData
+	inline?: boolean
+}) {
+	const paths = usePaths()
+	const { translate } = useTranslate()
+	const { actions, dialogs, readingActions } = useBookHeaderActions(fragment)
+	const readLabel = readingActions.isReading
+		? 'shared.common.continue'
+		: readingActions.isPreviouslyCompleted
+			? 'shared.common.readAgain'
+			: 'shared.common.read'
+
+	return (
+		<>
+			<DropdownMenu
+				align="end"
+				contentWrapperClassName="w-60"
+				trigger={
+					<Button
+						variant="secondary"
+						size="icon"
+						className={inline ? 'size-7' : 'right-2 bottom-7 size-7 shadow-sm absolute z-10'}
+						aria-label="More options"
+					>
+						<EllipsisVertical className="size-4" />
+					</Button>
+				}
+				groups={[
+					...actions,
+					{
+						items: [
+							{
+								label: translate('shared.common.read'),
+								leftIcon: <BookOpen />,
+								subItems: [
+									{
+										label: translate(readLabel),
+										href: readingActions.isReading
+											? readingActions.links.resume
+											: readingActions.links.fromBeginning,
+									},
+									...(readingActions.isReading
+										? [
+												{
+													label: translate('shared.bookActions.readFromBeginning'),
+													href: readingActions.links.fromBeginning,
+												},
+											]
+										: []),
+									{
+										label: translate('shared.bookActions.readIncognito'),
+										leftIcon: <EyeOff />,
+										href: readingActions.links.incognito,
+									},
+									...(readingActions.links.nativePdf
+										? [
+												{
+													label: translate('shared.bookActions.openNativePdf'),
+													leftIcon: <FileText />,
+													href: readingActions.links.nativePdf,
+												},
+											]
+										: []),
+								],
+							},
+							{
+								label: translate('shared.common.overview'),
+								leftIcon: <FileText />,
+								href: paths.bookOverview(fragment.id),
+							},
+						],
+					},
+				]}
+			/>
+			{dialogs}
+		</>
+	)
+}
 
 export default BookCard

@@ -1,6 +1,6 @@
 import { useGraphQL, useSDK } from '@stump/client'
 import { usePrevious, usePreviousIsDifferent } from '@stump/components'
-import { InterfaceLayout, MediaFilterInput } from '@stump/graphql'
+import { InterfaceLayout, MediaFilterInput, useFragment } from '@stump/graphql'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -31,6 +31,7 @@ import { usePreferences } from '@/hooks/usePreferences'
 import { useBooksLayout } from '@/stores/layout'
 
 import { useLibraryContext } from '../../context'
+import { LibrarySettingsConfig } from '../settings/LibrarySettingsRouter'
 import { getQueryKey, query, usePrefetchLibraryBooks } from './queries'
 
 export default function LibraryBooksSceneContainer() {
@@ -43,6 +44,7 @@ export default function LibraryBooksSceneContainer() {
 
 function LibraryBooksScene() {
 	const { library } = useLibraryContext()
+	const { config: libraryConfig } = useFragment(LibrarySettingsConfig, library)
 	const layoutKey = `library-${library.id}-books`
 	const {
 		layoutMode,
@@ -221,7 +223,13 @@ function LibraryBooksScene() {
 						{!!nodes.length && (
 							<DynamicCardGrid
 								count={nodes.length}
-								renderItem={(index) => <BookCard key={nodes[index]!.id} fragment={nodes[index]!} />}
+								renderItem={(index) => (
+									<BookCard
+										key={nodes[index]!.id}
+										fragment={nodes[index]!}
+										actionsMenu={libraryConfig.skipBookOverview}
+									/>
+								)}
 							/>
 						)}
 						{!nodes.length && !isLoading && (
@@ -248,6 +256,7 @@ function LibraryBooksScene() {
 				<BookTable
 					layoutKey={layoutKey}
 					items={nodes || []}
+					actionsMenu={libraryConfig.skipBookOverview}
 					render={(props) => (
 						<URLFilterContainer
 							currentPage={pageInfo.currentPage || 1}

@@ -7,11 +7,20 @@ const query = graphql(`
 		mediaById(id: $id) {
 			id
 			resolvedName
+			extension
 			seriesId
+			readProgress {
+				page
+				locator {
+					href
+				}
+			}
+			readHistory {
+				__typename
+			}
 			...BookHeader
 			...BookOverviewDetails
 			...BookInfoSheet
-			...BookReadingActions
 			library {
 				config {
 					libraryType

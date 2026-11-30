@@ -1,26 +1,11 @@
 import { EBOOK_EXTENSION, PDF_EXTENSION, useGraphQLMutation } from '@stump/client'
-import { extractErrorMessage, FragmentType, graphql, useFragment } from '@stump/graphql'
+import { extractErrorMessage, graphql } from '@stump/graphql'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
-
-const fragment = graphql(`
-	fragment BookReadingActions on Media {
-		id
-		extension
-		readProgress {
-			page
-			locator {
-				href
-			}
-		}
-		readHistory {
-			__typename
-		}
-	}
-`)
+import { invalidateThumbnailQueries } from '@/utils/query'
 
 const completedMutation = graphql(`
 	mutation BookReadingActionsComplete($id: ID!) {
@@ -40,16 +25,18 @@ const deleteHistoryMutation = graphql(`
 	}
 `)
 
-export type BookReadingActionsRef = FragmentType<typeof fragment>
-
-export function useBookReadingActions(data: BookReadingActionsRef) {
-	const book = useFragment(fragment, data)
+export function useBookReadingActions(book: {
+	id: string
+	extension: string
+	readProgress?: { page?: number | null; locator?: { href: string } | null } | null
+	readHistory?: unknown[] | null
+}) {
 	const paths = usePaths()
 	const client = useQueryClient()
 
 	const { translate } = useTranslate()
 
-	const onSuccess = () => client.invalidateQueries({ queryKey: ['bookOverview', book.id] })
+	const onSuccess = () => invalidateThumbnailQueries(client)
 
 	const onError = (title: string, error: unknown) => {
 		toast.error(title, {

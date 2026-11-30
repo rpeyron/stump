@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router'
 
 import { useTranslate } from '@/hooks/useTranslate'
 
-import { BookReadingActionsRef, useBookReadingActions } from './useBookReadingActions'
+import { useBookReadingActions } from './useBookReadingActions'
 
 type Props = {
-	fragment: BookReadingActionsRef
+	fragment: Parameters<typeof useBookReadingActions>[0]
 }
 
 export function BookReadActions({ fragment }: Props) {

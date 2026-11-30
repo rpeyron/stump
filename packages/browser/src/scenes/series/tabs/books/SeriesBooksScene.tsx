@@ -226,7 +226,13 @@ function SeriesBooksScene() {
 						{!!nodes.length && (
 							<DynamicCardGrid
 								count={nodes.length}
-								renderItem={(index) => <BookCard key={nodes[index]!.id} fragment={nodes[index]!} />}
+								renderItem={(index) => (
+									<BookCard
+										key={nodes[index]!.id}
+										fragment={nodes[index]!}
+										actionsMenu={series.library.config.skipBookOverview}
+									/>
+								)}
 							/>
 						)}
 						{!nodes.length && !isLoading && (
@@ -253,6 +259,7 @@ function SeriesBooksScene() {
 				<BookTable
 					layoutKey={layoutKey}
 					items={nodes || []}
+					actionsMenu={series.library.config.skipBookOverview}
 					render={(props) => (
 						<URLFilterContainer
 							currentPage={pageInfo.currentPage || 1}

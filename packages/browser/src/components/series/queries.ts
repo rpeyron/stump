@@ -25,6 +25,9 @@ export const seriesLayoutQuery = graphql(`
 			library {
 				id
 				name
+				config {
+					skipBookOverview
+				}
 			}
 			resolvedName
 			resolvedDescription
