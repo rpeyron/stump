@@ -22,6 +22,10 @@ const fragment = graphql(`
 		readHistory {
 			__typename
 		}
+		tags {
+			id
+			name
+		}
 		series {
 			id
 			resolvedName

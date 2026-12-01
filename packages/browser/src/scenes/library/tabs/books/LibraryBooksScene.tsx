@@ -7,6 +7,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { AppTitle } from '@/AppTitle'
 import { BookCard, BookTable } from '@/components/book'
 import { defaultBookColumnSort } from '@/components/book/table'
+import { usePopularMediaTags } from '@/components/book/usePopularMediaTags'
 import DynamicCardGrid from '@/components/container/DynamicCardGrid'
 import { GridSizeSlider } from '@/components/container/GridSizeSlider'
 import {
@@ -45,6 +46,7 @@ export default function LibraryBooksSceneContainer() {
 function LibraryBooksScene() {
 	const { library } = useLibraryContext()
 	const { config: libraryConfig } = useFragment(LibrarySettingsConfig, library)
+	const popularTags = usePopularMediaTags(libraryConfig.skipBookOverview)
 	const layoutKey = `library-${library.id}-books`
 	const {
 		layoutMode,
@@ -228,6 +230,7 @@ function LibraryBooksScene() {
 										key={nodes[index]!.id}
 										fragment={nodes[index]!}
 										actionsMenu={libraryConfig.skipBookOverview}
+										popularTags={popularTags}
 									/>
 								)}
 							/>
@@ -257,6 +260,7 @@ function LibraryBooksScene() {
 					layoutKey={layoutKey}
 					items={nodes || []}
 					actionsMenu={libraryConfig.skipBookOverview}
+					popularTags={popularTags}
 					render={(props) => (
 						<URLFilterContainer
 							currentPage={pageInfo.currentPage || 1}

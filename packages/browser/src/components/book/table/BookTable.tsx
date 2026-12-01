@@ -8,18 +8,25 @@ import { EntityTable, EntityTableProps } from '@/components/table'
 import { useBooksLayout } from '@/stores/layout'
 
 import { BookCardActionsMenu, BookCardFragment } from '../BookCard'
+import { PopularMediaTag } from '../usePopularMediaTags'
 import { buildBookColumns } from '.'
 import { defaultColumns } from './columns'
 
 type Props = Omit<EntityTableProps<FragmentType<typeof BookCardFragment>>, 'columns'> & {
 	layoutKey?: string
 	actionsMenu?: boolean
+	popularTags?: PopularMediaTag[]
 }
 
 const actionColumnHelper = createColumnHelper<FragmentType<typeof BookCardFragment>>()
 
 // Note: I needed global for book search page
-export default function BookTable({ layoutKey = 'global', actionsMenu = false, ...props }: Props) {
+export default function BookTable({
+	layoutKey = 'global',
+	actionsMenu = false,
+	popularTags = [],
+	...props
+}: Props) {
 	const configuration = useBooksLayout(
 		layoutKey,
 		useShallow((state) => ({
@@ -27,13 +34,25 @@ export default function BookTable({ layoutKey = 'global', actionsMenu = false, .
 		})),
 	)
 	const { ordering, setOrdering } = useFilterContext()
+	const actionsColumn = useMemo(
+		() =>
+			actionColumnHelper.display({
+				cell: ({ row: { original } }) => (
+					<BookTableActionsCell fragment={original} popularTags={popularTags} />
+				),
+				header: () => null,
+				id: 'book-actions',
+				size: 44,
+			}),
+		[popularTags],
+	)
 
 	const columns = useMemo(() => {
 		const configuredColumns = configuration.columns?.length
 			? buildBookColumns(configuration.columns)
 			: defaultColumns
 		return actionsMenu ? [...configuredColumns, actionsColumn] : configuredColumns
-	}, [configuration.columns, actionsMenu])
+	}, [configuration.columns, actionsMenu, actionsColumn])
 
 	const handleSetSorting: OnChangeFn<SortingState> = useCallback(
 		(updater) => {
@@ -60,14 +79,13 @@ export default function BookTable({ layoutKey = 'global', actionsMenu = false, .
 	)
 }
 
-const actionsColumn = actionColumnHelper.display({
-	cell: ({ row: { original } }) => <BookTableActionsCell fragment={original} />,
-	header: () => null,
-	id: 'book-actions',
-	size: 44,
-})
-
-function BookTableActionsCell({ fragment }: { fragment: FragmentType<typeof BookCardFragment> }) {
+function BookTableActionsCell({
+	fragment,
+	popularTags,
+}: {
+	fragment: FragmentType<typeof BookCardFragment>
+	popularTags: PopularMediaTag[]
+}) {
 	const book = useFragment(BookCardFragment, fragment)
-	return <BookCardActionsMenu fragment={book} inline />
+	return <BookCardActionsMenu fragment={book} inline popularTags={popularTags} />
 }

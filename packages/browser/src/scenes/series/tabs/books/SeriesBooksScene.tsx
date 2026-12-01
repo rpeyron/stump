@@ -8,6 +8,7 @@ import { AppTitle } from '@/AppTitle'
 import { BookTable } from '@/components/book'
 import BookCard from '@/components/book/BookCard'
 import { defaultBookColumnSort } from '@/components/book/table'
+import { usePopularMediaTags } from '@/components/book/usePopularMediaTags'
 import DynamicCardGrid from '@/components/container/DynamicCardGrid'
 import {
 	FilterContext,
@@ -44,6 +45,7 @@ export default function SeriesBooksSceneContainer() {
 
 function SeriesBooksScene() {
 	const { series } = useSeriesContext()
+	const popularTags = usePopularMediaTags(series.library.config.skipBookOverview)
 	const layoutKey = `library-${series.library.id}-${series.kind === SeriesKind.Virtual ? 'virtual-' : ''}seriesBooks`
 	const {
 		layoutMode,
@@ -231,6 +233,7 @@ function SeriesBooksScene() {
 										key={nodes[index]!.id}
 										fragment={nodes[index]!}
 										actionsMenu={series.library.config.skipBookOverview}
+										popularTags={popularTags}
 									/>
 								)}
 							/>
@@ -260,6 +263,7 @@ function SeriesBooksScene() {
 					layoutKey={layoutKey}
 					items={nodes || []}
 					actionsMenu={series.library.config.skipBookOverview}
+					popularTags={popularTags}
 					render={(props) => (
 						<URLFilterContainer
 							currentPage={pageInfo.currentPage || 1}

@@ -4971,6 +4971,7 @@ export type SystemArrangementConfigInput = {
 export type Tag = {
   __typename?: 'Tag';
   id: Scalars['Int']['output'];
+  mediaCount?: Maybe<Scalars['Int']['output']>;
   name: Scalars['String']['output'];
 };
 
@@ -6157,14 +6158,14 @@ export type TagSelectQueryQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type TagSelectQueryQuery = { __typename?: 'Query', tags: Array<{ __typename?: 'Tag', id: number, name: string }> };
 
-export type BookCardFragment = { __typename?: 'Media', id: string, resolvedName: string, extension: string, pages: number, size: number, status: FileStatus, createdAt: any, thumbnail: { __typename?: 'ImageRef', url: string, height?: number | null, width?: number | null, metadata?: { __typename?: 'ImageMetadata', averageColor?: string | null, thumbhash?: string | null, colors: Array<{ __typename?: 'ImageColor', color: string, percentage: any }> } | null }, readProgress?: { __typename?: 'ResumeReadingCursor', percentageCompleted?: any | null, page?: number | null, updatedAt?: any | null, locator?: { __typename?: 'ReadiumLocator', href: string } | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord', completedAt: any }>, libraryConfig: { __typename?: 'LibraryConfig', skipBookOverview: boolean } } & { ' $fragmentName'?: 'BookCardFragment' };
+export type BookCardFragment = { __typename?: 'Media', id: string, resolvedName: string, extension: string, pages: number, size: number, status: FileStatus, createdAt: any, thumbnail: { __typename?: 'ImageRef', url: string, height?: number | null, width?: number | null, metadata?: { __typename?: 'ImageMetadata', averageColor?: string | null, thumbhash?: string | null, colors: Array<{ __typename?: 'ImageColor', color: string, percentage: any }> } | null }, readProgress?: { __typename?: 'ResumeReadingCursor', percentageCompleted?: any | null, page?: number | null, updatedAt?: any | null, locator?: { __typename?: 'ReadiumLocator', href: string } | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord', completedAt: any }>, tags: Array<{ __typename?: 'Tag', id: number, name: string }>, libraryConfig: { __typename?: 'LibraryConfig', skipBookOverview: boolean } } & { ' $fragmentName'?: 'BookCardFragment' };
 
-export type BookHeaderFragment = { __typename?: 'Media', id: string, resolvedName: string, pages: number, extension: string, readProgress?: { __typename?: 'ResumeReadingCursor', page?: number | null, locator?: { __typename?: 'ReadiumLocator', href: string } | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord' }>, series?: { __typename?: 'Series', id: string, resolvedName: string } | null, library: { __typename?: 'Library', id: string, name: string } } & { ' $fragmentName'?: 'BookHeaderFragment' };
+export type BookHeaderFragment = { __typename?: 'Media', id: string, resolvedName: string, pages: number, extension: string, readProgress?: { __typename?: 'ResumeReadingCursor', page?: number | null, locator?: { __typename?: 'ReadiumLocator', href: string } | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord' }>, tags: Array<{ __typename?: 'Tag', id: number, name: string }>, series?: { __typename?: 'Series', id: string, resolvedName: string } | null, library: { __typename?: 'Library', id: string, name: string } } & { ' $fragmentName'?: 'BookHeaderFragment' };
 
 export type BookInfoSheetFragment = { __typename?: 'Media', id: string, resolvedName: string, pages: number, size: number, extension: string, hash?: string | null, koreaderHash?: string | null, relativeLibraryPath: string, createdAt: any, modifiedAt?: any | null, library: { __typename?: 'Library', id: string, name: string }, series?: { __typename?: 'Series', id: string, resolvedName: string } | null, metadata?: { __typename?: 'MediaMetadata', publisher?: string | null, year?: number | null, month?: number | null, day?: number | null, language?: string | null, ageRating?: number | null, volume?: number | null, number?: any | null, storyArc?: string | null, storyArcNumber?: any | null, writers: Array<string>, pencillers: Array<string>, inkers: Array<string>, colorists: Array<string>, letterers: Array<string>, coverArtists: Array<string>, editors: Array<string>, characters: Array<string>, teams: Array<string>, identifierIsbn?: string | null, identifierAmazon?: string | null, identifierCalibre?: string | null, identifierGoogle?: string | null, identifierMobiAsin?: string | null, identifierUuid?: string | null } | null, readHistory: Array<{ __typename?: 'ReadthroughRecord', completedAt: any, dnf: boolean }> } & { ' $fragmentName'?: 'BookInfoSheetFragment' };
 
 export type BookOverviewDetailsFragment = (
-  { __typename?: 'Media', resolvedName: string, seriesPosition?: number | null, series?: { __typename?: 'Series', id: string, resolvedName: string } | null, library: { __typename?: 'Library', id: string, name: string, config: { __typename?: 'LibraryConfig', libraryType: LibraryType } }, metadata?: { __typename?: 'MediaMetadata', summary?: string | null, links: Array<string>, genres: Array<string>, writers: Array<string>, pencillers: Array<string>, number?: any | null, volume?: number | null } | null, tags: Array<{ __typename?: 'Tag', id: number, name: string }>, readProgress?: { __typename?: 'ResumeReadingCursor', percentageCompleted?: any | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord' }> }
+  { __typename?: 'Media', id: string, resolvedName: string, seriesPosition?: number | null, series?: { __typename?: 'Series', id: string, resolvedName: string } | null, library: { __typename?: 'Library', id: string, name: string, config: { __typename?: 'LibraryConfig', libraryType: LibraryType } }, metadata?: { __typename?: 'MediaMetadata', summary?: string | null, links: Array<string>, genres: Array<string>, writers: Array<string>, pencillers: Array<string>, number?: any | null, volume?: number | null } | null, tags: Array<{ __typename?: 'Tag', id: number, name: string }>, readProgress?: { __typename?: 'ResumeReadingCursor', percentageCompleted?: any | null } | null, readHistory: Array<{ __typename: 'ReadthroughRecord' }> }
   & { ' $fragmentRefs'?: { 'BookStatRowFragment': BookStatRowFragment } }
 ) & { ' $fragmentName'?: 'BookOverviewDetailsFragment' };
 
@@ -6182,6 +6183,14 @@ export type BookSearchOverlayQuery = { __typename?: 'Query', media: { __typename
     )>, pageInfo: { __typename: 'CursorPaginationInfo', currentCursor?: string | null, nextCursor?: string | null, limit: number } | { __typename: 'OffsetPaginationInfo' } } };
 
 export type BookStatRowFragment = { __typename?: 'Media', pages: number, size: number, extension: string, metadata?: { __typename?: 'MediaMetadata', year?: number | null } | null } & { ' $fragmentName'?: 'BookStatRowFragment' };
+
+export type BookTagEditorSetTagsMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  tags: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+export type BookTagEditorSetTagsMutation = { __typename?: 'Mutation', setMediaTags: { __typename?: 'Media', id: string, tags: Array<{ __typename?: 'Tag', id: number, name: string }> } };
 
 export type EmailBookDropdownDeviceQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6269,6 +6278,11 @@ export type BookThumbnailSelectorUploadMutationVariables = Exact<{
 
 
 export type BookThumbnailSelectorUploadMutation = { __typename?: 'Mutation', uploadMediaThumbnail: { __typename?: 'Media', id: string, thumbnail: { __typename?: 'ImageRef', url: string } } };
+
+export type PopularMediaTagsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PopularMediaTagsQuery = { __typename?: 'Query', tags: Array<{ __typename?: 'Tag', id: number, name: string, mediaCount?: number | null }> };
 
 export type DeleteBookClubConfirmationMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -6741,14 +6755,6 @@ export type BookSettingsSceneQuery = { __typename?: 'Query', mediaById?: (
     ) | null }
     & { ' $fragmentRefs'?: { 'BookHeaderFragment': BookHeaderFragment } }
   ) | null };
-
-export type BookTagEditorSetTagsMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  tags: Array<Scalars['String']['input']> | Scalars['String']['input'];
-}>;
-
-
-export type BookTagEditorSetTagsMutation = { __typename?: 'Mutation', setMediaTags: { __typename?: 'Media', id: string, tags: Array<{ __typename?: 'Tag', id: number, name: string }> } };
 
 export type BookClubLayoutQueryVariables = Exact<{
   slug: Scalars['String']['input'];
@@ -8674,6 +8680,10 @@ export const BookCardFragmentDoc = new TypedDocumentString(`
     __typename
     completedAt
   }
+  tags {
+    id
+    name
+  }
   createdAt
   libraryConfig {
     skipBookOverview
@@ -8694,6 +8704,10 @@ export const BookHeaderFragmentDoc = new TypedDocumentString(`
   }
   readHistory {
     __typename
+  }
+  tags {
+    id
+    name
   }
   series {
     id
@@ -8770,6 +8784,7 @@ export const BookStatRowFragmentDoc = new TypedDocumentString(`
     `, {"fragmentName":"BookStatRow"}) as unknown as TypedDocumentString<BookStatRowFragment, unknown>;
 export const BookOverviewDetailsFragmentDoc = new TypedDocumentString(`
     fragment BookOverviewDetails on Media {
+  id
   resolvedName
   seriesPosition
   series {
@@ -12078,6 +12093,10 @@ export const BookSearchOverlayDocument = new TypedDocumentString(`
     __typename
     completedAt
   }
+  tags {
+    id
+    name
+  }
   createdAt
   libraryConfig {
     skipBookOverview
@@ -12090,6 +12109,17 @@ fragment BookSearchSelection on Media {
     url
   }
 }`) as unknown as TypedDocumentString<BookSearchOverlayQuery, BookSearchOverlayQueryVariables>;
+export const BookTagEditorSetTagsDocument = new TypedDocumentString(`
+    mutation BookTagEditorSetTags($id: ID!, $tags: [String!]!) {
+  setMediaTags(id: $id, tags: $tags) {
+    id
+    tags {
+      id
+      name
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BookTagEditorSetTagsMutation, BookTagEditorSetTagsMutationVariables>;
 export const EmailBookDropdownDeviceDocument = new TypedDocumentString(`
     query EmailBookDropdownDevice {
   emailDevices {
@@ -12176,6 +12206,10 @@ export const BookOverviewSceneDocument = new TypedDocumentString(`
   readHistory {
     __typename
   }
+  tags {
+    id
+    name
+  }
   series {
     id
     resolvedName
@@ -12237,6 +12271,7 @@ fragment BookInfoSheet on Media {
   }
 }
 fragment BookOverviewDetails on Media {
+  id
   resolvedName
   seriesPosition
   series {
@@ -12314,6 +12349,15 @@ export const BookThumbnailSelectorUploadDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<BookThumbnailSelectorUploadMutation, BookThumbnailSelectorUploadMutationVariables>;
+export const PopularMediaTagsDocument = new TypedDocumentString(`
+    query PopularMediaTags {
+  tags {
+    id
+    name
+    mediaCount
+  }
+}
+    `) as unknown as TypedDocumentString<PopularMediaTagsQuery, PopularMediaTagsQueryVariables>;
 export const DeleteBookClubConfirmationDocument = new TypedDocumentString(`
     mutation DeleteBookClubConfirmation($id: ID!) {
   deleteBookClub(id: $id) {
@@ -13464,6 +13508,10 @@ export const SeriesBooksSceneDocument = new TypedDocumentString(`
     __typename
     completedAt
   }
+  tags {
+    id
+    name
+  }
   createdAt
   libraryConfig {
     skipBookOverview
@@ -13612,6 +13660,10 @@ export const BooksAfterCurrentQueryDocument = new TypedDocumentString(`
   readHistory {
     __typename
     completedAt
+  }
+  tags {
+    id
+    name
   }
   createdAt
   libraryConfig {
@@ -13817,6 +13869,10 @@ export const BookSettingsSceneDocument = new TypedDocumentString(`
   readHistory {
     __typename
   }
+  tags {
+    id
+    name
+  }
   series {
     id
     resolvedName
@@ -13864,17 +13920,6 @@ fragment MediaMetadataEditor on MediaMetadata {
   year
   lockedFields
 }`) as unknown as TypedDocumentString<BookSettingsSceneQuery, BookSettingsSceneQueryVariables>;
-export const BookTagEditorSetTagsDocument = new TypedDocumentString(`
-    mutation BookTagEditorSetTags($id: ID!, $tags: [String!]!) {
-  setMediaTags(id: $id, tags: $tags) {
-    id
-    tags {
-      id
-      name
-    }
-  }
-}
-    `) as unknown as TypedDocumentString<BookTagEditorSetTagsMutation, BookTagEditorSetTagsMutationVariables>;
 export const BookClubLayoutDocument = new TypedDocumentString(`
     query BookClubLayout($slug: String!) {
   bookClubBySlug(slug: $slug) {
@@ -14055,6 +14100,10 @@ export const BookSearchSceneDocument = new TypedDocumentString(`
   readHistory {
     __typename
     completedAt
+  }
+  tags {
+    id
+    name
   }
   createdAt
   libraryConfig {
@@ -14512,6 +14561,10 @@ export const LibraryBooksSceneDocument = new TypedDocumentString(`
   readHistory {
     __typename
     completedAt
+  }
+  tags {
+    id
+    name
   }
   createdAt
   libraryConfig {
@@ -15686,6 +15739,10 @@ export const SmartListItemsDocument = new TypedDocumentString(`
   readHistory {
     __typename
     completedAt
+  }
+  tags {
+    id
+    name
   }
   createdAt
   libraryConfig {

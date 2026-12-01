@@ -1,11 +1,13 @@
 import { parseGraphQLPercentageDecimal } from '@stump/client'
-import { Badge, Heading, Link } from '@stump/components'
-import { FragmentType, graphql, Tag, useFragment } from '@stump/graphql'
-import { ExternalLink } from 'lucide-react'
-import { Fragment } from 'react'
+import { Badge, Button, Heading, Link } from '@stump/components'
+import { FragmentType, graphql, Tag, useFragment, UserPermission } from '@stump/graphql'
+import { ExternalLink, Tag as TagIcon } from 'lucide-react'
+import { Fragment, useState } from 'react'
 
+import { BookTagEditorDialog } from '@/components/book/BookTagEditor'
 import ReadMore from '@/components/ReadMore'
 import TagList from '@/components/tags/TagList'
+import { useAppContext } from '@/context'
 import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
@@ -14,6 +16,7 @@ import { getBookPresentation } from './presentation'
 
 const fragment = graphql(`
 	fragment BookOverviewDetails on Media {
+		id
 		resolvedName
 		seriesPosition
 		series {
@@ -56,8 +59,11 @@ type Props = {
 
 export function BookOverviewDetails({ fragment: fragmentRef }: Props) {
 	const { translate } = useTranslate()
+	const { checkPermission } = useAppContext()
 
 	const media = useFragment(fragment, fragmentRef)
+	const [isTagEditorOpen, setIsTagEditorOpen] = useState(false)
+	const canEditTags = checkPermission(UserPermission.EditMetadata)
 	const paths = usePaths()
 	const metadata = media.metadata
 
@@ -144,7 +150,7 @@ export function BookOverviewDetails({ fragment: fragmentRef }: Props) {
 
 			<BookStatRow fragment={media} />
 
-			{(genres.length > 0 || tags.length > 0) && (
+			{(genres.length > 0 || tags.length > 0 || canEditTags) && (
 				<div className="gap-1.5 flex flex-wrap items-center">
 					{genres.map((genre) => (
 						<Link
@@ -157,11 +163,27 @@ export function BookOverviewDetails({ fragment: fragmentRef }: Props) {
 							</Badge>
 						</Link>
 					))}
-					{tags.length > 0 && (
-						<TagList
-							tags={tags}
-							buildHref={(tag) => paths.bookSearchWithFilter({ tags: { anyOf: [tag.name] } })}
-						/>
+					{(tags.length > 0 || canEditTags) && (
+						<div className="gap-1 flex items-center">
+							{canEditTags && (
+								<Button
+									variant="ghost"
+									size="icon"
+									className="size-6 text-muted-foreground"
+									aria-label={translate('webApp.bookOverviewScene.tags.edit')}
+									title={translate('webApp.bookOverviewScene.tags.edit')}
+									onClick={() => setIsTagEditorOpen(true)}
+								>
+									<TagIcon className="size-3.5" />
+								</Button>
+							)}
+							{tags.length > 0 && (
+								<TagList
+									tags={tags}
+									buildHref={(tag) => paths.bookSearchWithFilter({ tags: { anyOf: [tag.name] } })}
+								/>
+							)}
+						</div>
 					)}
 				</div>
 			)}
@@ -189,6 +211,15 @@ export function BookOverviewDetails({ fragment: fragmentRef }: Props) {
 				<div className="max-w-3xl">
 					<ReadMore text={metadata.summary} variant="sheet" sheetTitle={media.resolvedName} />
 				</div>
+			)}
+
+			{canEditTags && (
+				<BookTagEditorDialog
+					mediaId={media.id}
+					tags={tags}
+					isOpen={isTagEditorOpen}
+					onClose={() => setIsTagEditorOpen(false)}
+				/>
 			)}
 		</div>
 	)

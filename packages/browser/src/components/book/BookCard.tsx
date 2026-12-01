@@ -17,6 +17,7 @@ import { isEbookExtension, isEbookReadProgress, readProgressPercent } from '@/ut
 import { ThumbnailImage } from '../thumbnail/ThumbnailImage'
 import { BookHeaderActionsData, useBookHeaderActions } from './useBookHeaderActions'
 import { usePrefetchBook } from './useBookOverview'
+import { PopularMediaTag } from './usePopularMediaTags'
 
 export const BookCardFragment = graphql(`
 	fragment BookCard on Media {
@@ -51,6 +52,10 @@ export const BookCardFragment = graphql(`
 			__typename
 			completedAt
 		}
+		tags {
+			id
+			name
+		}
 		createdAt
 		libraryConfig {
 			skipBookOverview
@@ -64,6 +69,7 @@ type Props = {
 	onSelect?: () => void
 	fullWidth?: boolean
 	actionsMenu?: boolean
+	popularTags?: PopularMediaTag[]
 }
 
 const BookCard = memo(function BookCard({
@@ -72,6 +78,7 @@ const BookCard = memo(function BookCard({
 	onSelect,
 	fullWidth = true,
 	actionsMenu = false,
+	popularTags = [],
 }: Props) {
 	const data = useFragment(BookCardFragment, fragment)
 	const paths = usePaths()
@@ -252,7 +259,7 @@ const BookCard = memo(function BookCard({
 				</div>
 			</Comp>
 
-			{showActionsMenu && <BookCardActionsMenu fragment={data} />}
+			{showActionsMenu && <BookCardActionsMenu fragment={data} popularTags={popularTags} />}
 		</div>
 	)
 })
@@ -260,13 +267,15 @@ const BookCard = memo(function BookCard({
 export function BookCardActionsMenu({
 	fragment,
 	inline = false,
+	popularTags = [],
 }: {
 	fragment: BookHeaderActionsData
 	inline?: boolean
+	popularTags?: PopularMediaTag[]
 }) {
 	const paths = usePaths()
 	const { translate } = useTranslate()
-	const { actions, dialogs, readingActions } = useBookHeaderActions(fragment)
+	const { actions, dialogs, readingActions } = useBookHeaderActions(fragment, true, popularTags)
 	const readLabel = readingActions.isReading
 		? 'shared.common.continue'
 		: readingActions.isPreviouslyCompleted

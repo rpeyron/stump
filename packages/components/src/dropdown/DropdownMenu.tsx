@@ -30,7 +30,9 @@ export type DropdownItem = {
 	hidden?: boolean
 	disabled?: boolean
 	isActive?: boolean
+	keepOpen?: boolean
 	variant?: 'default' | 'destructive'
+	separatorAfter?: boolean
 }
 export type DropdownItemGroup = {
 	title?: string
@@ -75,18 +77,21 @@ export function DropdownMenu({
 
 				if (item.subItems) {
 					return (
-						<DropdownSub key={key}>
-							<DropdownSubTrigger disabled={item.disabled} variant={item.variant}>
-								{item.leftIcon}
-								<span>{item.label}</span>
-								{item.shortCut && <DropdownShortcut>{item.shortCut}</DropdownShortcut>}
-							</DropdownSubTrigger>
-							<DropdownPortal>
-								<DropdownSubContent className={cn('w-44', subContentWrapperClassName)}>
-									{renderItems(item.subItems)}
-								</DropdownSubContent>
-							</DropdownPortal>
-						</DropdownSub>
+						<Fragment key={key}>
+							<DropdownSub>
+								<DropdownSubTrigger disabled={item.disabled} variant={item.variant}>
+									{item.leftIcon}
+									<span>{item.label}</span>
+									{item.shortCut && <DropdownShortcut>{item.shortCut}</DropdownShortcut>}
+								</DropdownSubTrigger>
+								<DropdownPortal>
+									<DropdownSubContent className={cn('w-44', subContentWrapperClassName)}>
+										{renderItems(item.subItems)}
+									</DropdownSubContent>
+								</DropdownPortal>
+							</DropdownSub>
+							{item.separatorAfter && <DropdownSeparator />}
+						</Fragment>
 					)
 				}
 
@@ -96,18 +101,22 @@ export function DropdownMenu({
 					: {}
 
 				return (
-					<Container {...containerProps} key={key}>
-						<DropdownItem
-							onClick={item.onClick}
-							disabled={item.disabled}
-							isActive={item.isActive}
-							variant={item.variant}
-						>
-							{item.leftIcon}
-							<span>{item.label}</span>
-							{item.shortCut && <DropdownShortcut>{item.shortCut}</DropdownShortcut>}
-						</DropdownItem>
-					</Container>
+					<Fragment key={key}>
+						<Container {...containerProps}>
+							<DropdownItem
+								onClick={item.onClick}
+								onSelect={(event) => item.keepOpen && event.preventDefault()}
+								disabled={item.disabled}
+								isActive={item.isActive}
+								variant={item.variant}
+							>
+								{item.leftIcon}
+								<span>{item.label}</span>
+								{item.shortCut && <DropdownShortcut>{item.shortCut}</DropdownShortcut>}
+							</DropdownItem>
+						</Container>
+						{item.separatorAfter && <DropdownSeparator />}
+					</Fragment>
 				)
 			})
 	}

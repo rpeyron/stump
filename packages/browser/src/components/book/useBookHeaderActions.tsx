@@ -5,12 +5,15 @@ import {
 	BookMinus,
 	BookOpenCheck,
 	BookX,
+	Check,
 	Download,
 	FileSearch,
 	Image,
 	ImagePlus,
 	ImageUp,
+	Pencil,
 	Send,
+	Tag,
 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -18,10 +21,12 @@ import { toast } from 'sonner'
 import { useAppContext } from '@/context'
 import { useTranslate } from '@/hooks/useTranslate'
 
+import { BookTag, BookTagEditorDialog, useBookTagEditor } from './BookTagEditor'
 import DeleteHistoryConfirmation from './DeleteHistoryConfirmation'
 import EmailBookDialog from './EmailBookDialog'
 import { useBookReadingActions } from './useBookReadingActions'
 import { useBookThumbnailActions } from './useBookThumbnailActions'
+import { PopularMediaTag } from './usePopularMediaTags'
 
 const analyzeMutation = graphql(`
 	mutation BookHeaderAnalyze($id: ID!) {
@@ -36,9 +41,13 @@ const MANAGE_PERMISSIONS = [
 ]
 
 export type BookHeaderActionsData = Pick<Media, 'id' | 'resolvedName' | 'pages' | 'extension'> &
-	Parameters<typeof useBookReadingActions>[0]
+	Parameters<typeof useBookReadingActions>[0] & { tags: BookTag[] }
 
-export function useBookHeaderActions(book: BookHeaderActionsData) {
+export function useBookHeaderActions(
+	book: BookHeaderActionsData,
+	includeTagActions = false,
+	popularTags: PopularMediaTag[] = [],
+) {
 	const { t, translate } = useTranslate()
 	const { sdk } = useSDK()
 	const { checkPermission } = useAppContext()
@@ -56,6 +65,10 @@ export function useBookHeaderActions(book: BookHeaderActionsData) {
 		pages: book.pages,
 		extension: book.extension,
 	})
+	const { selected: selectedTags, handleChange: changeTags } = useBookTagEditor({
+		mediaId: book.id,
+		tags: book.tags,
+	})
 	const { mutate: analyze, isPending: isAnalyzing } = useGraphQLMutation(analyzeMutation, {
 		onSuccess: () => toast.success('Analysis started'),
 		onError: (error) => {
@@ -66,11 +79,38 @@ export function useBookHeaderActions(book: BookHeaderActionsData) {
 
 	const [showEmailDialog, setShowEmailDialog] = useState(false)
 	const [showDeleteHistoryConfirmation, setShowDeleteHistoryConfirmation] = useState(false)
+	const [showTagEditor, setShowTagEditor] = useState(false)
 
 	const canManage = MANAGE_PERMISSIONS.some((permission) => checkPermission(permission))
 	const canDownload = checkPermission(UserPermission.DownloadFile)
 	const canAnalyze = checkPermission(UserPermission.ManageLibrary)
 	const canEditThumbnail = checkPermission(UserPermission.EditThumbnails)
+	const canEditTags = checkPermission(UserPermission.EditMetadata)
+	const selectedTagNames = new Set(book.tags.map((tag) => tag.name.toLowerCase()))
+	const tagMenuItems = [
+		{
+			label: translate('webApp.bookOverviewScene.tags.edit'),
+			leftIcon: <Pencil />,
+			onClick: () => setShowTagEditor(true),
+			separatorAfter: true,
+		},
+		...popularTags.map((tag) => {
+			const normalizedName = tag.name.toLowerCase()
+			const isSelected = selectedTagNames.has(normalizedName)
+			return {
+				label: tag.name,
+				leftIcon: isSelected ? <Check /> : <span className="size-4" aria-hidden="true" />,
+				isActive: isSelected,
+				keepOpen: true,
+				onClick: () =>
+					changeTags(
+						isSelected
+							? selectedTags.filter((selected) => selected.value !== normalizedName)
+							: [...selectedTags, { label: tag.name, value: normalizedName }],
+					),
+			}
+		}),
+	]
 	const canEmail =
 		checkPermission(UserPermission.EmailSend) || checkPermission(UserPermission.EmailArbitrarySend)
 
@@ -131,6 +171,15 @@ export function useBookHeaderActions(book: BookHeaderActionsData) {
 		},
 		{
 			items: [
+				...(includeTagActions && canEditTags
+					? [
+							{
+								label: translate('webApp.bookOverviewScene.tags.title'),
+								leftIcon: <Tag />,
+								subItems: tagMenuItems,
+							},
+						]
+					: []),
 				...(canAnalyze
 					? [
 							{
@@ -179,6 +228,14 @@ export function useBookHeaderActions(book: BookHeaderActionsData) {
 				/>
 			)}
 			{canEditThumbnail && thumbnail.dialogs}
+			{includeTagActions && canEditTags && (
+				<BookTagEditorDialog
+					mediaId={book.id}
+					tags={book.tags}
+					isOpen={showTagEditor}
+					onClose={() => setShowTagEditor(false)}
+				/>
+			)}
 			<DeleteHistoryConfirmation
 				name={book.resolvedName}
 				isOpen={showDeleteHistoryConfirmation}

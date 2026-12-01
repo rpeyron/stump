@@ -57,7 +57,16 @@ vi.mock('../useBookOverview', () => ({
 vi.mock('../useBookHeaderActions', () => ({
 	BookHeaderActionsFragment: {},
 	useBookHeaderActions: () => ({
-		actions: [],
+		actions: [
+			{
+				items: [
+					{
+						label: 'Tags',
+						subItems: [{ label: 'Popular tag', keepOpen: true }],
+					},
+				],
+			},
+		],
 		dialogs: null,
 		readingActions: {
 			isReading: false,
@@ -86,6 +95,22 @@ describe('BookCardActionsMenu', () => {
 
 		await user.click(trigger)
 		expect(await screen.findByText('shared.common.overview')).toBeVisible()
+	})
+
+	it('keeps the menu open after choosing a keepOpen item', async () => {
+		const user = userEvent.setup()
+		render(
+			<MemoryRouter>
+				<BookCardActionsMenu fragment={{ id: 'book-id', resolvedName: 'Sample Book' } as never} />
+			</MemoryRouter>,
+		)
+
+		const trigger = screen.getByRole('button', { name: 'More options' })
+		await user.click(trigger)
+		await user.click(await screen.findByText('Tags'))
+		await user.click(await screen.findByText('Popular tag'))
+
+		expect(trigger).toHaveAttribute('aria-expanded', 'true')
 	})
 
 	it('shows the trigger on a card when actionsMenu is enabled', () => {

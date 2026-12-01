@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router'
 
 import { AppTitle } from '@/AppTitle'
 import { BookHeader } from '@/components/book/BookHeader'
+import BookTagEditor from '@/components/book/BookTagEditor'
 import { MediaMetadataEditor } from '@/components/book/metadata'
 import { SceneContainer } from '@/components/container'
 import { MatchReviewDialog } from '@/components/metadata/metadataMatching'
@@ -15,8 +16,6 @@ import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import BookMetadataSearch from './BookMetadataSearch'
-import BookTagEditor from './BookTagEditor'
-
 const query = graphql(`
 	query BookSettingsScene($id: ID!) {
 		mediaById(id: $id) {

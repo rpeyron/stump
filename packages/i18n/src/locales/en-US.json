@@ -432,6 +432,14 @@
           }
         }
       },
+      "tags": {
+        "title": "Tags",
+        "description": "Assign tags to this book",
+        "loading": "Loading tags...",
+        "edit": "Edit tags",
+        "manageAll": "Manage all tags",
+        "close": "Close"
+      },
       "nextInSeries": "Next in Series"
     },
     "createOrUpdateBookClubForm": {

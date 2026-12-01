@@ -25,6 +25,7 @@ type SettingsPage =
 	| 'email'
 	| 'email/new'
 	| 'notifications'
+	| 'tags'
 type DocTopic = 'access-control' | 'features/book-clubs'
 type BookClubTab = 'overview' | 'members' | 'discussion' | 'settings'
 
