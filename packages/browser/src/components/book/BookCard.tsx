@@ -1,6 +1,6 @@
 import { getThumbnailTintColor } from '@stump/client'
 import { formatBytes } from '@stump/client'
-import { Button, cn, DropdownMenu, ProgressBar, Text } from '@stump/components'
+import { Badge, Button, cn, DropdownMenu, ProgressBar, Text } from '@stump/components'
 import { FragmentType, graphql, useFragment } from '@stump/graphql'
 import { BookOpen, EllipsisVertical, EyeOff, FileText } from 'lucide-react'
 import pluralize from 'pluralize'
@@ -84,7 +84,7 @@ const BookCard = memo(function BookCard({
 	const paths = usePaths()
 
 	const {
-		preferences: { thumbnailRatio },
+		preferences: { thumbnailRatio, tagsDisplayCount },
 	} = usePreferences()
 	const { isDarkVariant, getColor: getThemeColor } = useTheme()
 
@@ -153,31 +153,67 @@ const BookCard = memo(function BookCard({
 			)
 		}
 
-		if (progressPercent > 0 && progressPercent < 100) {
-			return (
-				<div className="gap-1 flex items-center justify-between">
-					<Text size="xs" variant="muted">
-						{progressPercent}%
-					</Text>
-					{!isEbookProgress && (
-						<Text size="xs" variant="muted">
-							{pagesLeft} {pluralize('page', pagesLeft)} left
-						</Text>
-					)}
-				</div>
-			)
-		} else if (progressPercent === 100) {
-			return (
+		const tags = data.tags || []
+		const tagsToShow = tagsDisplayCount === -1 ? tags : tags.slice(0, tagsDisplayCount)
+		const remainingTags = tags.length - tagsToShow.length
+		const showTags = tagsDisplayCount > 0 && tagsToShow.length > 0
+
+		// Build each piece independently first
+		const percentBadge =
+			progressPercent > 0 && progressPercent < 100 ? (
+				<Text size="xs" variant="muted">
+					{progressPercent}%
+				</Text>
+			) : progressPercent === 100 ? (
 				<Text size="xs" variant="muted">
 					Completed
 				</Text>
-			)
-		}
+			) : null
 
+		const sizeBadge =
+			progressPercent === 0 ? (
+				<Text size="xs" variant="muted">
+					{formatBytes(data.size.valueOf())}
+				</Text>
+			) : null
+
+		const pagesLeftBadge =
+			!isEbookProgress && progressPercent > 0 && progressPercent < 100 ? (
+				<Text size="xs" variant="muted">
+					{pagesLeft} {pluralize('page', pagesLeft)} left
+				</Text>
+			) : null
+
+		const tagsBadges = showTags ? (
+			<span
+				title={tags.map((tag) => tag.name).join(', \n')}
+				className="gap-0.5 min-w-0 flex overflow-hidden"
+			>
+				{tagsToShow.map((tag) => (
+					<Text key={tag.id} size="xs" variant="muted" className="line-clamp-1">
+						{tag.name}
+					</Text>
+				))}
+				{remainingTags > 0 && (
+					<Text size="xs" variant="muted">
+						+{remainingTags}
+					</Text>
+				)}
+			</span>
+		) : null
+
+		// Layout: [progress% | size] [tags] [pages left]
 		return (
-			<Text size="xs" variant="muted">
-				{formatBytes(data.size.valueOf())}
-			</Text>
+			<div className="gap-1 min-w-0 flex items-center justify-between">
+				<div className="gap-1 min-w-0 flex flex-shrink-0 items-center whitespace-nowrap">
+					{percentBadge}
+					{sizeBadge}
+				</div>
+				{tagsBadges}
+				{pagesLeftBadge && (
+					<span className="flex-shrink-0 whitespace-nowrap">{pagesLeftBadge}</span>
+				)}
+			</div>
 		)
 	}
 
@@ -222,6 +258,7 @@ const BookCard = memo(function BookCard({
 				className={cn(
 					'gap-1 p-1 relative flex flex-col rounded-lg border border-transparent transition-colors duration-100',
 					'focus-visible:outline-none',
+					'overflow-hidden',
 				)}
 			>
 				<div className="relative w-full" style={{ aspectRatio: thumbnailRatio }}>

@@ -3764,6 +3764,7 @@ input UpdateUserPreferencesInput {
 	enableReadingJournal: Boolean!
 	dayResetHourOffset: Int!
 	readingSessionGracePeriodSecs: Int!
+	tagsDisplayCount: Int!
 }
 
 "A multipart file upload"
@@ -3950,6 +3951,8 @@ type UserPreferences {
 	dayResetHourOffset: Int!
 	"seconds of inactivity after which the current reading session is considered ended"
 	readingSessionGracePeriodSecs: Int!
+	"Number of tags to display in library view: 0=none, 1-5=specific count, -1=all"
+	tagsDisplayCount: Int!
 	userId: String
 	homeArrangement: Arrangement!
 	navigationArrangement: Arrangement!

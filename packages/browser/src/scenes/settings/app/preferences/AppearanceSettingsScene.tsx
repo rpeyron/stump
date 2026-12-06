@@ -19,6 +19,7 @@ import { NavigationArrangement } from './navigation-arrangement'
 import QueryIndicatorToggle from './QueryIndicatorToggle'
 import { SidebarCollapseBehavior } from './SidebarCollapseBehavior'
 import { SidebarStyle } from './SidebarStyle'
+import TagsDisplayCount from './TagsDisplayCount'
 import { TextCaseSelect } from './TextCaseSelect'
 import ThemeSelect from './ThemeSelect'
 import ThumbnailAppearancePreference from './ThumbnailAppearancePreference'
@@ -103,6 +104,7 @@ export default function AppearanceSettingsScene() {
 					description={t(getKey('contentBrowsing.description'))}
 				>
 					<EnableAlphabetFiltering />
+					<TagsDisplayCount />
 				</NewCard>
 
 				<NewCard

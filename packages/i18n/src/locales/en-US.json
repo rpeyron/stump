@@ -1927,6 +1927,19 @@
             "label": "Alphabet Filtering",
             "description": "Show an alphabet filter when applicable"
           },
+          "tagsDisplayCount": {
+            "label": "Tags Display Count",
+            "description": "Number of tags to display on book cards in the library view",
+            "options": {
+              "0": "None",
+              "1": "1",
+              "2": "2",
+              "3": "3",
+              "4": "4",
+              "5": "5",
+              "-1": "All"
+            }
+          },
           "enableFancyAnimations": {
             "label": "Fancy Animations",
             "description": "A broad opt-in for fancier animations throughout the app"

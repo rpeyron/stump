@@ -5085,6 +5085,7 @@ export type UpdateUserPreferencesInput = {
   preferredLayoutMode: InterfaceLayout;
   readingSessionGracePeriodSecs: Scalars['Int']['input'];
   showQueryIndicator: Scalars['Boolean']['input'];
+  tagsDisplayCount: Scalars['Int']['input'];
   thumbnailPlaceholderStyle: ThumbnailPlaceholderStyle;
   thumbnailRatio: Scalars['Float']['input'];
   thumbnailRoundness: InterfaceRoundness;
@@ -5281,6 +5282,8 @@ export type UserPreferences = {
   /** seconds of inactivity after which the current reading session is considered ended */
   readingSessionGracePeriodSecs: Scalars['Int']['output'];
   showQueryIndicator: Scalars['Boolean']['output'];
+  /** Number of tags to display in library view: 0=none, 1-5=specific count, -1=all */
+  tagsDisplayCount: Scalars['Int']['output'];
   thumbnailPlaceholderStyle: ThumbnailPlaceholderStyle;
   thumbnailRatio: Scalars['Float']['output'];
   thumbnailRoundness: InterfaceRoundness;

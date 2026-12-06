@@ -55,6 +55,7 @@ pub struct UpdateUserPreferencesInput {
 	pub enable_reading_journal: bool,
 	pub day_reset_hour_offset: i32,
 	pub reading_session_grace_period_secs: i64,
+	pub tags_display_count: i32,
 }
 
 #[derive(InputObject, Debug)]

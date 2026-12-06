@@ -523,6 +523,7 @@ async fn update_user_preferences_by_id(
 		),
 		interface_roundness: Set(user_preferences.interface_roundness),
 		thumbnail_roundness: Set(user_preferences.thumbnail_roundness),
+		tags_display_count: Set(user_preferences.tags_display_count),
 		home_arrangement: NotSet,
 		navigation_arrangement: NotSet,
 	};

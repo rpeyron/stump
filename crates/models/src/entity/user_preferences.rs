@@ -62,6 +62,8 @@ pub struct Model {
 	pub day_reset_hour_offset: i32,
 	/// seconds of inactivity after which the current reading session is considered ended
 	pub reading_session_grace_period_secs: i64,
+	/// Number of tags to display in library view: 0=none, 1-5=specific count, -1=all
+	pub tags_display_count: i32,
 	#[sea_orm(column_type = "Text", nullable, unique)]
 	pub user_id: Option<String>,
 	#[sea_orm(has_one)]
@@ -112,6 +114,7 @@ impl ActiveModelBehavior for ActiveModel {
 			self.enable_job_overlay = ActiveValue::Set(true);
 			self.enable_alphabet_select = ActiveValue::Set(false);
 			self.enable_reading_journal = ActiveValue::Set(true);
+			self.tags_display_count = ActiveValue::Set(0); // 0 = none
 			self.day_reset_hour_offset = ActiveValue::Set(0); // midnight
 			self.reading_session_grace_period_secs = ActiveValue::Set(1800); // 30 minutes
 			self.interface_roundness = ActiveValue::Set(InterfaceRoundness::default());
